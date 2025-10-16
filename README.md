@@ -1,45 +1,72 @@
-# AI_Translater
+# AI_Translater - FastAPI Auth Starter
 
-FastAPI backend scaffold with PostgreSQL and a user registration endpoint.
+This repo contains a minimal FastAPI backend with Postgres and JWT auth.
 
-## Setup
+Features:
 
-1. Create and activate a Python 3.10+ virtual environment.
-2. Copy `.env.example` to `.env` and adjust `DATABASE_URL` if needed.
-3. Install dependencies.
-4. Run the API.
+- User model: email, first_name, last_name, password (hashed)
+- Endpoints: POST /auth/register, POST /auth/token, GET /users/me
+- Password hashing (bcrypt), JWT (HS256)
+- SQLAlchemy 2.x with Postgres
 
-### Quickstart
+## Quick start
+
+1. Copy env file and adjust values
 
 ```bash
-# 1) Create .env
 cp .env.example .env
+```
 
-# 2) Install deps
-python -m pip install -r requirements.txt
+2. Start Postgres (optional via Docker)
 
-# 3) Run server (default on http://127.0.0.1:8000)
+```bash
+# Requires Docker Desktop
+docker compose up -d
+```
+
+3. Create venv and install deps
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate
+pip install -r requirements.txt
+```
+
+4. Run the API
+
+```bash
 python -m uvicorn app.main:app --reload
 ```
 
-## API
+Open http://127.0.0.1:8000/docs
 
-- GET /health -> {"status": "ok"}
-- POST /auth/register -> Create a new user
+## Try it
 
-Request body:
+Register:
 
-```json
-{ "email": "user@example.com", "password": "secret123" }
+```bash
+curl -X POST http://127.0.0.1:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","first_name":"Ali","last_name":"Valiyev","password":"secret123"}'
 ```
 
-Response:
+Token (username is the email):
 
-```json
-{ "id": 1, "email": "user@example.com" }
+```bash
+curl -X POST http://127.0.0.1:8000/auth/token \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=user@example.com&password=secret123"
 ```
 
-Notes:
+Me:
 
-- For MVP, tables are auto-created on startup.
-- Passwords are stored as bcrypt hashes.
+```bash
+TOKEN="<paste_access_token>"
+curl http://127.0.0.1:8000/users/me -H "Authorization: Bearer $TOKEN"
+```
+
+## Notes
+
+- Ensure `.env` DATABASE_URL matches your DB.
+- Default docker-compose exposes Postgres on 5432.
+- SECRET_KEY should be long and random in production.
